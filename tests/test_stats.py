@@ -749,3 +749,12 @@ def test_frequency_range_measures_frequency_gap():
     assert frequency_range([1.0, 2.0, 3.0]) == 0
     assert frequency_range([2.0, 2.0, 2.0]) == 0
     assert frequency_range([]) == 0
+
+def test_share_range_measures_share_gap():
+    from eval_harness.stats import share_range
+
+    assert share_range([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 0.5 - 1 / 6
+    assert share_range([1.0, 2.0, 3.0]) == 0.0
+    assert share_range([2.0, 2.0, 2.0]) == 0.0
+    assert share_range([]) == 0.0
+
