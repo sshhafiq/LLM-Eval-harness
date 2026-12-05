@@ -545,3 +545,440 @@ def share_above(values: Sequence[float], threshold: float) -> float:
     if not values:
         return 0.0
     return sum(1 for v in values if v > threshold) / len(values)
+
+
+def count_within(values: Sequence[float], low: float, high: float) -> int:
+    """Count of ``values`` inside the inclusive range [``low``, ``high``].
+
+    The count form of :func:`share_within`: handy when a report needs
+    the raw number of runs in a pass band as well as the fraction.
+    ``low`` must not exceed ``high``.
+    """
+    values = list(values)
+    if not values:
+        raise ValueError("values must be non-empty")
+    if low > high:
+        raise ValueError("low must not exceed high")
+    return sum(1 for v in values if low <= v <= high)
+
+
+def share_below(values: Sequence[float], threshold: float) -> float:
+    """Share of values strictly below ``threshold`` (0.0 for empty input)."""
+    values = list(values)
+    if not values:
+        return 0.0
+    return sum(1 for v in values if v < threshold) / len(values)
+
+
+def count_below(values: Sequence[float], threshold: float) -> int:
+    """Count of values strictly below ``threshold`` (0 for empty input).
+
+    The count form of :func:`share_below`: handy when a report needs
+    the raw number of runs under a floor as well as the fraction.
+    """
+    return sum(1 for v in values if v < threshold)
+
+
+def count_above(values: Sequence[float], threshold: float) -> int:
+    """Count of values strictly above ``threshold`` (0 for empty input).
+
+    The count form of :func:`share_above`: handy when a report needs
+    the raw number of runs over a bar as well as the fraction.
+    """
+    return sum(1 for v in values if v > threshold)
+
+
+def count_at_least(values: Sequence[float], threshold: float) -> int:
+    """Count of values at or above ``threshold`` (0 for empty input).
+
+    The inclusive form of :func:`count_above`: handy when a report
+    needs the raw number of runs meeting a bar, where meeting it
+    exactly should count as passing rather than falling short.
+    """
+    return sum(1 for v in values if v >= threshold)
+
+
+def count_at_most(values: Sequence[float], threshold: float) -> int:
+    """Count of values at or below ``threshold`` (0 for empty input).
+
+    The inclusive form of :func:`count_below`: handy when a report
+    needs the raw number of runs under a ceiling, where landing
+    exactly on the ceiling should count as within budget.
+    """
+    return sum(1 for v in values if v <= threshold)
+
+
+def count_outside(values: Sequence[float], low: float, high: float) -> int:
+    """Count of ``values`` outside the inclusive range [``low``, ``high``].
+
+    The complement of :func:`count_within`: handy when a report needs
+    the raw number of runs that fell outside a pass band, rather than
+    deriving it by subtracting the inside count from the total.
+    ``low`` must not exceed ``high``.
+    """
+    values = list(values)
+    if not values:
+        raise ValueError("values must be non-empty")
+    if low > high:
+        raise ValueError("low must not exceed high")
+    return sum(1 for v in values if v < low or v > high)
+
+
+def share_outside(values: Sequence[float], low: float, high: float) -> float:
+    """Share of ``values`` outside the inclusive range [``low``, ``high``].
+
+    The share form of :func:`count_outside` and the complement of
+    :func:`share_within`: handy when a report needs the fraction of
+    runs that fell outside a pass band. Returns 0.0 for empty input.
+    ``low`` must not exceed ``high``.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    if low > high:
+        raise ValueError("low must not exceed high")
+    return sum(1 for v in values if v < low or v > high) / len(values)
+
+def share_at_least(values: Sequence[float], threshold: float) -> float:
+    """Share of values at or above ``threshold`` (0.0 for empty input).
+
+    The share form of :func:`count_at_least`: handy when a report
+    needs the fraction of runs meeting a bar, where meeting it
+    exactly should count as passing rather than falling short.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return sum(1 for v in values if v >= threshold) / len(values)
+
+
+def share_at_most(values: Sequence[float], threshold: float) -> float:
+    """Share of values at or below ``threshold`` (0.0 for empty input).
+
+    The share form of :func:`count_at_most`: handy when a report
+    needs the fraction of runs under a ceiling, where landing
+    exactly on the ceiling should count as within budget.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return sum(1 for v in values if v <= threshold) / len(values)
+
+def count_distinct(values: Sequence[float]) -> int:
+    """Count of distinct values in ``values`` (0 for empty input).
+
+    Handy when a report needs to know whether scores are spread
+    across many outcomes or clustered on a few repeated values,
+    which a mean or median alone will not show.
+    """
+    return len(set(values))
+
+def share_distinct(values: Sequence[float]) -> float:
+    """Share of values that are distinct (0.0 for empty input).
+
+    The share form of :func:`count_distinct`: 1.0 when every score
+    is unique and lower as repeats pile up, which makes run-to-run
+    diversity comparable across different sample sizes.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return len(set(values)) / len(values)
+
+def count_duplicates(values: Sequence[float]) -> int:
+    """Count of values that repeat an earlier value (0 for empty input).
+
+    The repeat counterpart to :func:`count_distinct`: each occurrence
+    past the first of a value counts once, so a run of identical
+    scores scores high here even though its distinct count is 1.
+    Handy for spotting degenerate outputs, like a model returning
+    the same answer for every prompt.
+    """
+    values = list(values)
+    return len(values) - len(set(values))
+
+
+
+def share_duplicates(values: Sequence[float]) -> float:
+    """Share of values that repeat an earlier value (0.0 for empty input).
+
+    The share form of :func:`count_duplicates`: comparable across
+    sample sizes, so a run where half the outputs are repeats reads
+    the same whether it has ten prompts or a thousand.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return count_duplicates(values) / len(values)
+
+
+def count_singletons(values: Sequence[float]) -> int:
+    """Count of values that occur exactly once (0 for empty input).
+
+    The complement to :func:`count_duplicates`: duplicates count
+    the repeats, while singletons count the one-off outcomes a run
+    produced only a single time. A high singleton count with a low
+    duplicate count points at varied outputs; the reverse points
+    at a model stuck repeating itself.
+    """
+    values = list(values)
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sum(1 for n in counts.values() if n == 1)
+
+
+def share_singletons(values: Sequence[float]) -> float:
+    """Share of values that occur exactly once (0.0 for empty input).
+
+    The share form of :func:`count_singletons`: comparable across
+    sample sizes, so a run where most outputs are one-offs reads
+    the same whether it has ten prompts or a thousand.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return count_singletons(values) / len(values)
+
+def count_repeated_values(values: Sequence[float]) -> int:
+    """Count of distinct values that occur more than once (0 for empty input).
+
+    Distinct from :func:`count_duplicates`, which counts every extra
+    occurrence: a value repeated ten times contributes ten there but
+    only one here. Useful for asking how many different outputs a
+    model fell back to repeating, rather than how often it repeated.
+    """
+    values = list(values)
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sum(1 for n in counts.values() if n > 1)
+
+
+def share_repeated_values(values: Sequence[float]) -> float:
+    """Share of distinct values that occur more than once (0.0 for empty input).
+
+    The share form of :func:`count_repeated_values`: comparable
+    across sample sizes, so a run where half the distinct outputs
+    were repeated reads the same at any scale.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    distinct = len(set(values))
+    return count_repeated_values(values) / distinct if distinct else 0.0
+
+
+def most_common_value(values: Sequence[float]) -> float | None:
+    """Most frequent value in ``values`` (None for empty input).
+
+    Ties break toward the smallest value so the result is stable
+    regardless of input order. Handy for spotting the score a model
+    lands on most often, which a mean can hide when outputs cluster
+    on one repeated answer.
+    """
+    values = list(values)
+    if not values:
+        return None
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return min(counts, key=lambda v: (-counts[v], v))
+
+
+def least_common_value(values: Sequence[float]) -> float | None:
+    """Least frequent value in ``values`` (None for empty input).
+
+    Ties break toward the smallest value so the result is stable
+    regardless of input order. The counterpart to
+    :func:`most_common_value`: useful for spotting the rare score
+    a model only landed on once in a while.
+    """
+    values = list(values)
+    if not values:
+        return None
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return min(counts, key=lambda v: (counts[v], v))
+
+def mode_frequency(values: Sequence[float]) -> int:
+    """Frequency of the most common value (0 for empty input).
+
+    The count behind :func:`most_common_value`: knowing which score
+    a model lands on most often is only half the picture, and how
+    often it lands there shows whether that mode is a mild lean or
+    a near-constant fallback.
+    """
+    values = list(values)
+    if not values:
+        return 0
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return max(counts.values())
+
+def mode_share(values: Sequence[float]) -> float:
+    """Share of values equal to the most common value (0.0 if empty).
+
+    The share form of :func:`mode_frequency`: a mode that appears
+    three times means something very different in five runs than in
+    five hundred, and the share puts that dominance on a common
+    scale across eval sets of different sizes.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return mode_frequency(values) / len(values)
+
+
+def least_common_frequency(values: Sequence[float]) -> int:
+    """Frequency of the least common value (0 for empty input).
+
+    The count behind :func:`least_common_value`: knowing which score
+    is rarest is only half the picture, and how often it appears
+    shows whether it is a true one-off or just the tail of a spread.
+    """
+    values = list(values)
+    if not values:
+        return 0
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return min(counts.values())
+
+
+def least_common_share(values: Sequence[float]) -> float:
+    """Share of values equal to the least common value (0.0 if empty).
+
+    The share form of :func:`least_common_frequency`: a rarest score
+    seen once means something different in six runs than in six
+    hundred, and the share puts that rarity on a common scale.
+    """
+    values = list(values)
+    if not values:
+        return 0.0
+    return least_common_frequency(values) / len(values)
+
+
+def distinct_values(values: Sequence[float]) -> list[float]:
+    """Sorted list of the distinct values seen (empty for empty input).
+
+    The list form behind :func:`count_distinct`: a count says how
+    spread out the scores are, while the actual distinct values are
+    what a report or a bucketing step needs to work with.
+    """
+    return sorted(set(values))
+
+
+def duplicate_values(values: Sequence[float]) -> list[float]:
+    """Sorted list of values that appear more than once.
+
+    The list form behind :func:`count_duplicates`: a count says how
+    much repetition there is, while the actual repeated scores are
+    what an audit of tied or copy-pasted results needs to inspect.
+    Empty when every value is unique or the input is empty.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(value for value, n in counts.items() if n > 1)
+
+def singleton_values(values: Sequence[float]) -> list[float]:
+    """Sorted list of values that appear exactly once.
+
+    The list form behind :func:`count_singletons`: a count says how
+    many one-off scores there are, while the actual values are what
+    a spot check of unique results needs to inspect. Empty when
+    every value repeats or the input is empty.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(value for value, n in counts.items() if n == 1)
+
+
+def repeated_values(values: Sequence[float]) -> list[float]:
+    """Sorted list of values that appear at least twice.
+
+    The list form behind :func:`count_repeated_values`: a count says
+    how many distinct scores repeat, while the actual values are what
+    a tie audit needs to inspect. Empty when every value is unique
+    or the input is empty.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(value for value, n in counts.items() if n >= 2)
+
+
+def value_frequencies(values: Sequence[float]) -> dict[float, int]:
+    """Map of each distinct value to how often it appears.
+
+    The table behind the mode and rarity helpers: a single mode or
+    rarest value hides the rest of the distribution, while the full
+    frequency map is what a histogram or tie audit works from. Keys
+    are sorted by value; empty for empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def value_shares(values: Sequence[float]) -> dict[float, float]:
+    """Map of each distinct value to its share of all values.
+
+    The share form of :func:`value_frequencies`: raw counts depend on
+    sample size, while shares are comparable across runs of different
+    sizes. Keys are sorted by value; empty for empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    total = len(values)
+    if not total:
+        return {}
+    return {value: counts[value] / total for value in sorted(counts)}
+
+
+def values_by_frequency(values: Sequence[float]) -> list[float]:
+    """Distinct values ordered by frequency, most frequent first.
+
+    The ranking form of :func:`value_frequencies`: a frequency map
+    still needs sorting before a report can lead with the scores that
+    dominate a run. Ties break by value so the order is stable.
+    Empty for empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(counts, key=lambda value: (-counts[value], value))
+
+
+
+def values_by_share(values: Sequence[float]) -> list[float]:
+    """Distinct values ordered by share of the sample, largest first.
+
+    The ranking form of :func:`value_shares`: shares put runs of
+    different sizes on the same scale, so a report can lead with the
+    scores that dominate regardless of sample size. Ties break by
+    value so the order is stable. Empty for empty input.
+    """
+    shares = value_shares(values)
+    return sorted(shares, key=lambda value: (-shares[value], value))
+
+
+def values_by_rarity(values: Sequence[float]) -> list[float]:
+    """Distinct values ordered by frequency, rarest first.
+
+    The reverse ranking of :func:`values_by_frequency`: a report on
+    the dominant scores leads with the mode, while a coverage audit
+    leads with the scores a run barely produced. Ties break by value
+    so the order is stable. Empty for empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return sorted(counts, key=lambda value: (counts[value], value))
+
