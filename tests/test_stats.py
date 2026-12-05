@@ -740,3 +740,12 @@ def test_values_by_rarity_ranks_scores_rarest_first():
     assert values_by_rarity([1.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
     assert values_by_rarity([2.0, 2.0, 2.0]) == [2.0]
     assert values_by_rarity([]) == []
+
+
+def test_frequency_range_measures_frequency_gap():
+    from eval_harness.stats import frequency_range
+
+    assert frequency_range([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 2
+    assert frequency_range([1.0, 2.0, 3.0]) == 0
+    assert frequency_range([2.0, 2.0, 2.0]) == 0
+    assert frequency_range([]) == 0
