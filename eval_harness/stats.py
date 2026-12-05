@@ -982,3 +982,19 @@ def values_by_rarity(values: Sequence[float]) -> list[float]:
         counts[value] = counts.get(value, 0) + 1
     return sorted(counts, key=lambda value: (counts[value], value))
 
+
+
+def frequency_range(values: Sequence[float]) -> int:
+    """Gap between the most and least frequent distinct values.
+
+    A single number for how uneven a distribution is: zero means
+    every distinct score appears equally often, while a large gap
+    flags a run dominated by a few repeated scores. Returns 0 for
+    empty input or a single distinct value.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    if len(counts) < 2:
+        return 0
+    return max(counts.values()) - min(counts.values())
