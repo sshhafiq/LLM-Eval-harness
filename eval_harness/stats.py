@@ -998,3 +998,17 @@ def frequency_range(values: Sequence[float]) -> int:
     if len(counts) < 2:
         return 0
     return max(counts.values()) - min(counts.values())
+
+
+def share_range(values: Sequence[float]) -> float:
+    """Gap between the largest and smallest value shares.
+
+    The share form of :func:`frequency_range`: shares are comparable
+    across runs of different sizes, so the gap shows how uneven a
+    distribution is without depending on the sample size. Returns
+    0.0 for empty input or a single distinct value.
+    """
+    shares = value_shares(values)
+    if len(shares) < 2:
+        return 0.0
+    return max(shares.values()) - min(shares.values())
