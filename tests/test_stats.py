@@ -434,3 +434,309 @@ def test_share_above_counts_strictly_greater_values():
     assert share_above([1.0, 2.0, 3.0, 4.0], 2.0) == 0.5
     assert share_above([1.0, 2.0], 5.0) == 0.0
     assert share_above([], 1.0) == 0.0
+
+
+def test_share_below_counts_strictly_smaller_values():
+    from eval_harness.stats import share_below
+    assert share_below([1.0, 2.0, 3.0, 4.0], 3.0) == 0.5
+    assert share_below([1.0, 2.0], 0.5) == 0.0
+    assert share_below([], 1.0) == 0.0
+
+
+def test_count_within_counts_values_inside_the_band():
+    from eval_harness.stats import count_within
+
+    vals = [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert count_within(vals, 2.0, 4.0) == 3
+    assert count_within(vals, 0.0, 10.0) == 5
+    assert count_within(vals, 6.0, 9.0) == 0
+    assert count_within(vals, 3.0, 3.0) == 1
+    assert count_within([5.0], 5.0, 5.0) == 1
+    with pytest.raises(ValueError):
+        count_within([], 0.0, 1.0)
+    with pytest.raises(ValueError):
+        count_within(vals, 4.0, 2.0)
+
+
+def test_count_below_counts_strictly_smaller_values():
+    from eval_harness.stats import count_below
+    assert count_below([1.0, 2.0, 3.0, 4.0], 3.0) == 2
+    assert count_below([1.0, 2.0], 0.5) == 0
+    assert count_below([], 1.0) == 0
+    assert count_below([2.0, 2.0], 2.0) == 0
+
+
+def test_count_above_counts_strictly_greater_values():
+    from eval_harness.stats import count_above
+    assert count_above([1.0, 2.0, 3.0, 4.0], 2.0) == 2
+    assert count_above([1.0, 2.0], 5.0) == 0
+    assert count_above([], 1.0) == 0
+    assert count_above([2.0, 2.0], 2.0) == 0
+
+def test_count_at_least_counts_equal_values():
+    from eval_harness.stats import count_at_least
+    assert count_at_least([1.0, 2.0, 3.0, 4.0], 2.0) == 3
+    assert count_at_least([1.0, 2.0], 5.0) == 0
+    assert count_at_least([], 1.0) == 0
+    assert count_at_least([2.0, 2.0], 2.0) == 2
+
+
+def test_count_at_most_counts_equal_values():
+    from eval_harness.stats import count_at_most
+    assert count_at_most([1.0, 2.0, 3.0, 4.0], 3.0) == 3
+    assert count_at_most([1.0, 2.0], 0.5) == 0
+    assert count_at_most([], 1.0) == 0
+    assert count_at_most([2.0, 2.0], 2.0) == 2
+
+
+def test_count_outside_counts_values_outside_the_band():
+    from eval_harness.stats import count_outside
+
+    vals = [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert count_outside(vals, 2.0, 4.0) == 2
+    assert count_outside(vals, 0.0, 10.0) == 0
+    assert count_outside(vals, 6.0, 9.0) == 5
+    assert count_outside(vals, 3.0, 3.0) == 4
+    with pytest.raises(ValueError):
+        count_outside([], 0.0, 1.0)
+    with pytest.raises(ValueError):
+        count_outside(vals, 4.0, 2.0)
+
+
+def test_share_outside_counts_fraction_outside_the_band():
+    from eval_harness.stats import share_outside
+
+    vals = [1.0, 2.0, 3.0, 4.0, 5.0]
+    assert share_outside(vals, 2.0, 4.0) == 0.4
+    assert share_outside(vals, 0.0, 10.0) == 0.0
+    assert share_outside(vals, 6.0, 9.0) == 1.0
+    assert share_outside([], 0.0, 1.0) == 0.0
+    with pytest.raises(ValueError):
+        share_outside(vals, 4.0, 2.0)
+
+
+def test_share_at_least_counts_fraction_meeting_the_bar():
+    from eval_harness.stats import share_at_least
+
+    vals = [1.0, 2.0, 3.0, 4.0]
+    assert share_at_least(vals, 3.0) == 0.5
+    assert share_at_least(vals, 1.0) == 1.0
+    assert share_at_least(vals, 5.0) == 0.0
+    assert share_at_least([], 1.0) == 0.0
+    assert share_at_least([2.0, 2.0], 2.0) == 1.0
+
+
+def test_share_at_most_counts_fraction_under_the_ceiling():
+    from eval_harness.stats import share_at_most
+
+    vals = [1.0, 2.0, 3.0, 4.0]
+    assert share_at_most(vals, 2.0) == 0.5
+    assert share_at_most(vals, 4.0) == 1.0
+    assert share_at_most(vals, 0.0) == 0.0
+    assert share_at_most([], 1.0) == 0.0
+    assert share_at_most([2.0, 2.0], 2.0) == 1.0
+
+def test_count_distinct_counts_unique_values():
+    from eval_harness.stats import count_distinct
+
+    assert count_distinct([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 3
+    assert count_distinct([1.0, 2.0, 3.0]) == 3
+    assert count_distinct([2.0, 2.0]) == 1
+    assert count_distinct([]) == 0
+
+
+def test_share_distinct_measures_uniqueness():
+    from eval_harness.stats import share_distinct
+
+    assert share_distinct([1.0, 2.0, 3.0]) == 1.0
+    assert share_distinct([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 0.5
+    assert share_distinct([2.0, 2.0]) == 0.5
+    assert share_distinct([]) == 0.0
+
+
+def test_count_duplicates_counts_repeats_past_the_first():
+    from eval_harness.stats import count_duplicates
+
+    assert count_duplicates([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 3
+    assert count_duplicates([1.0, 2.0, 3.0]) == 0
+    assert count_duplicates([2.0, 2.0]) == 1
+    assert count_duplicates([]) == 0
+
+
+def test_share_duplicates_measures_repeat_fraction():
+    from eval_harness.stats import share_duplicates
+
+    assert share_duplicates([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 0.5
+    assert share_duplicates([1.0, 2.0, 3.0]) == 0.0
+    assert share_duplicates([2.0, 2.0]) == 0.5
+    assert share_duplicates([]) == 0.0
+
+
+def test_count_singletons_counts_one_off_values():
+    from eval_harness.stats import count_singletons
+
+    assert count_singletons([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 1
+    assert count_singletons([1.0, 2.0, 3.0]) == 3
+    assert count_singletons([2.0, 2.0]) == 0
+    assert count_singletons([]) == 0
+
+
+def test_share_singletons_measures_one_off_fraction():
+    from eval_harness.stats import share_singletons
+
+    assert share_singletons([1.0, 2.0, 3.0]) == 1.0
+    assert share_singletons([2.0, 2.0]) == 0.0
+    assert share_singletons([]) == 0.0
+    assert abs(share_singletons([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) - (1 / 6)) < 1e-9
+
+
+def test_count_repeated_values_counts_distinct_repeats():
+    from eval_harness.stats import count_repeated_values
+
+    assert count_repeated_values([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 2
+    assert count_repeated_values([1.0, 2.0, 3.0]) == 0
+    assert count_repeated_values([2.0, 2.0]) == 1
+    assert count_repeated_values([]) == 0
+
+
+def test_share_repeated_values_measures_distinct_repeat_share():
+    from eval_harness.stats import share_repeated_values
+
+    assert share_repeated_values([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 2 / 3
+    assert share_repeated_values([1.0, 2.0, 3.0]) == 0.0
+    assert share_repeated_values([2.0, 2.0]) == 1.0
+    assert share_repeated_values([]) == 0.0
+
+
+def test_most_common_value_picks_the_mode():
+    from eval_harness.stats import most_common_value
+
+    assert most_common_value([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 3.0
+    assert most_common_value([1.0, 2.0, 3.0]) == 1.0
+    assert most_common_value([2.0, 2.0]) == 2.0
+    assert most_common_value([]) is None
+
+def test_least_common_value_picks_the_rarest():
+    from eval_harness.stats import least_common_value
+
+    assert least_common_value([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 1.0
+    assert least_common_value([1.0, 2.0, 3.0]) == 1.0
+    assert least_common_value([2.0, 2.0]) == 2.0
+    assert least_common_value([]) is None
+
+def test_mode_frequency_counts_the_mode():
+    from eval_harness.stats import mode_frequency
+
+    assert mode_frequency([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 3
+    assert mode_frequency([1.0, 2.0, 3.0]) == 1
+    assert mode_frequency([2.0, 2.0]) == 2
+    assert mode_frequency([]) == 0
+
+
+def test_mode_share_measures_mode_dominance():
+    from eval_harness.stats import mode_share
+
+    assert mode_share([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 0.5
+    assert mode_share([1.0, 2.0, 3.0]) == 1 / 3
+    assert mode_share([2.0, 2.0]) == 1.0
+    assert mode_share([]) == 0.0
+
+
+def test_least_common_frequency_counts_the_rarest():
+    from eval_harness.stats import least_common_frequency
+
+    assert least_common_frequency([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 1
+    assert least_common_frequency([1.0, 2.0, 3.0]) == 1
+    assert least_common_frequency([2.0, 2.0]) == 2
+    assert least_common_frequency([]) == 0
+
+
+def test_least_common_share_measures_rarity():
+    from eval_harness.stats import least_common_share
+
+    assert least_common_share([1.0, 2.0, 2.0, 3.0, 3.0, 3.0]) == 1 / 6
+    assert least_common_share([1.0, 2.0, 3.0]) == 1 / 3
+    assert least_common_share([2.0, 2.0]) == 1.0
+    assert least_common_share([]) == 0.0
+
+
+def test_distinct_values_lists_sorted_unique_scores():
+    from eval_harness.stats import distinct_values
+
+    assert distinct_values([3.0, 1.0, 2.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert distinct_values([2.0, 2.0]) == [2.0]
+    assert distinct_values([1.0]) == [1.0]
+    assert distinct_values([]) == []
+
+
+def test_duplicate_values_lists_repeated_scores():
+    from eval_harness.stats import duplicate_values
+
+    assert duplicate_values([3.0, 1.0, 2.0, 2.0, 3.0]) == [2.0, 3.0]
+    assert duplicate_values([1.0, 2.0, 3.0]) == []
+    assert duplicate_values([2.0, 2.0]) == [2.0]
+    assert duplicate_values([]) == []
+
+
+def test_singleton_values_lists_one_off_scores():
+    from eval_harness.stats import singleton_values
+
+    assert singleton_values([3.0, 1.0, 2.0, 2.0, 3.0]) == [1.0]
+    assert singleton_values([1.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert singleton_values([2.0, 2.0]) == []
+    assert singleton_values([]) == []
+
+
+
+def test_repeated_values_lists_scores_seen_at_least_twice():
+    from eval_harness.stats import repeated_values
+
+    assert repeated_values([3.0, 1.0, 2.0, 2.0, 3.0]) == [2.0, 3.0]
+    assert repeated_values([1.0, 2.0, 3.0]) == []
+    assert repeated_values([2.0, 2.0, 2.0]) == [2.0]
+    assert repeated_values([]) == []
+
+
+def test_value_frequencies_counts_each_distinct_score():
+    from eval_harness.stats import value_frequencies
+
+    assert value_frequencies([3.0, 1.0, 2.0, 2.0, 3.0]) == {1.0: 1, 2.0: 2, 3.0: 2}
+    assert value_frequencies([1.0, 2.0, 3.0]) == {1.0: 1, 2.0: 1, 3.0: 1}
+    assert value_frequencies([2.0, 2.0, 2.0]) == {2.0: 3}
+    assert value_frequencies([]) == {}
+
+
+def test_value_shares_shares_each_distinct_score():
+    from eval_harness.stats import value_shares
+
+    assert value_shares([3.0, 1.0, 2.0, 2.0, 3.0]) == {1.0: 0.2, 2.0: 0.4, 3.0: 0.4}
+    assert value_shares([1.0, 2.0, 3.0]) == {1.0: 1 / 3, 2.0: 1 / 3, 3.0: 1 / 3}
+    assert value_shares([2.0, 2.0, 2.0]) == {2.0: 1.0}
+    assert value_shares([]) == {}
+
+
+def test_values_by_frequency_ranks_scores_by_count():
+    from eval_harness.stats import values_by_frequency
+
+    assert values_by_frequency([3.0, 1.0, 2.0, 2.0, 3.0]) == [2.0, 3.0, 1.0]
+    assert values_by_frequency([1.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert values_by_frequency([2.0, 2.0, 2.0]) == [2.0]
+    assert values_by_frequency([]) == []
+
+
+def test_values_by_share_ranks_scores_by_share():
+    from eval_harness.stats import values_by_share
+
+    assert values_by_share([3.0, 1.0, 2.0, 2.0, 3.0]) == [2.0, 3.0, 1.0]
+    assert values_by_share([1.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert values_by_share([2.0, 2.0, 2.0]) == [2.0]
+    assert values_by_share([]) == []
+
+
+def test_values_by_rarity_ranks_scores_rarest_first():
+    from eval_harness.stats import values_by_rarity
+
+    assert values_by_rarity([3.0, 1.0, 2.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert values_by_rarity([1.0, 2.0, 3.0]) == [1.0, 2.0, 3.0]
+    assert values_by_rarity([2.0, 2.0, 2.0]) == [2.0]
+    assert values_by_rarity([]) == []
