@@ -767,3 +767,22 @@ def test_rarest_value_picks_least_frequent_score():
     assert rarest_value([1.0, 2.0, 3.0]) == 1.0
     assert rarest_value([2.0, 2.0, 2.0]) == 2.0
     assert rarest_value([]) is None
+
+
+def test_median_frequency_typical_distinct_count():
+    from eval_harness.stats import median_frequency
+
+    assert median_frequency([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 2.0
+    assert median_frequency([1.0, 2.0, 3.0]) == 1.0
+    assert median_frequency([2.0, 2.0, 2.0]) == 3.0
+    assert median_frequency([1.0, 2.0, 2.0, 2.0]) == 2.0
+    assert median_frequency([]) == 0.0
+
+
+def test_mean_frequency_averages_distinct_counts():
+    from eval_harness.stats import mean_frequency
+
+    assert mean_frequency([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 2.0
+    assert mean_frequency([1.0, 2.0, 3.0]) == 1.0
+    assert mean_frequency([2.0, 2.0, 2.0]) == 3.0
+    assert mean_frequency([]) == 0.0
