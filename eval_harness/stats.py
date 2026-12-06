@@ -1012,3 +1012,19 @@ def share_range(values: Sequence[float]) -> float:
     if len(shares) < 2:
         return 0.0
     return max(shares.values()) - min(shares.values())
+
+
+def rarest_value(values: Sequence[float]) -> float | None:
+    """Least frequent distinct value, or None for empty input.
+
+    The single-value form of :func:`values_by_rarity`: a coverage
+    audit often only needs the score a run produced least often.
+    Ties break by value so the result is stable. Returns None for
+    empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    if not counts:
+        return None
+    return min(counts, key=lambda value: (counts[value], value))
