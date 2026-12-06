@@ -758,3 +758,12 @@ def test_share_range_measures_share_gap():
     assert share_range([2.0, 2.0, 2.0]) == 0.0
     assert share_range([]) == 0.0
 
+
+
+def test_rarest_value_picks_least_frequent_score():
+    from eval_harness.stats import rarest_value
+
+    assert rarest_value([3.0, 1.0, 2.0, 2.0, 3.0]) == 1.0
+    assert rarest_value([1.0, 2.0, 3.0]) == 1.0
+    assert rarest_value([2.0, 2.0, 2.0]) == 2.0
+    assert rarest_value([]) is None
