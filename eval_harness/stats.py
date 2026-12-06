@@ -1028,3 +1028,34 @@ def rarest_value(values: Sequence[float]) -> float | None:
     if not counts:
         return None
     return min(counts, key=lambda value: (counts[value], value))
+
+
+def median_frequency(values: Sequence[float]) -> float:
+    """Median frequency across the distinct values in a sample.
+
+    Complements :func:`frequency_range`: the range shows how uneven
+    the extremes are, while the median frequency shows what a typical
+    distinct score's count looks like, which is steadier when one
+    score dominates. Returns 0.0 for empty input.
+    """
+    counts = sorted(value_frequencies(values).values())
+    if not counts:
+        return 0.0
+    mid = len(counts) // 2
+    if len(counts) % 2:
+        return float(counts[mid])
+    return (counts[mid - 1] + counts[mid]) / 2
+
+
+def mean_frequency(values: Sequence[float]) -> float:
+    """Mean frequency across the distinct values in a sample.
+
+    Complements :func:`median_frequency`: the median resists a single
+    dominant score, while the mean reflects the total sample size over
+    the distinct count, which is what a quick coverage check wants.
+    Returns 0.0 for empty input.
+    """
+    counts = value_frequencies(values)
+    if not counts:
+        return 0.0
+    return sum(counts.values()) / len(counts)
