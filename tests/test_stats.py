@@ -813,3 +813,13 @@ def test_share_of_weighs_one_score():
     assert share_of([3.0, 1.0, 2.0, 2.0], 3.0) == 0.25
     assert share_of([3.0, 1.0], 9.0) == 0.0
     assert share_of([], 1.0) == 0.0
+
+
+def test_frequency_variance_measures_count_spread():
+    from eval_harness.stats import frequency_variance
+
+    assert frequency_variance([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 0.0
+    assert frequency_variance([1.0, 2.0, 3.0]) == 0.0
+    assert frequency_variance([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_variance([1.0, 1.0, 2.0]) == 0.25
+    assert frequency_variance([]) == 0.0
