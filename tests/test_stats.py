@@ -823,3 +823,11 @@ def test_frequency_variance_measures_count_spread():
     assert frequency_variance([2.0, 2.0, 2.0]) == 0.0
     assert frequency_variance([1.0, 1.0, 2.0]) == 0.25
     assert frequency_variance([]) == 0.0
+
+
+def test_frequency_stddev_measures_count_spread_in_count_units():
+    from eval_harness.stats import frequency_stddev
+
+    assert frequency_stddev([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 0.0
+    assert frequency_stddev([1.0, 1.0, 2.0]) == 0.5
+    assert frequency_stddev([]) == 0.0
