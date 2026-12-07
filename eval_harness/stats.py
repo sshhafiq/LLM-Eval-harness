@@ -1114,3 +1114,15 @@ def frequency_variance(values: Sequence[float]) -> float:
         return 0.0
     mean = sum(counts) / len(counts)
     return sum((count - mean) ** 2 for count in counts) / len(counts)
+
+
+def frequency_stddev(values: Sequence[float]) -> float:
+    """Population standard deviation of distinct values' frequencies.
+
+    The square root of :func:`frequency_variance`: variance is the
+    form that composes in further math, while the standard deviation
+    is in count units, which is the form a dominance check compares
+    directly against a typical frequency. Returns 0.0 for empty input
+    or when every distinct value appears equally often.
+    """
+    return frequency_variance(values) ** 0.5
