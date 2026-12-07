@@ -1098,3 +1098,19 @@ def mean_frequency(values: Sequence[float]) -> float:
     if not counts:
         return 0.0
     return sum(counts.values()) / len(counts)
+
+
+def frequency_variance(values: Sequence[float]) -> float:
+    """Population variance of the frequencies of distinct values.
+
+    Complements :func:`mean_frequency` and :func:`median_frequency`:
+    those locate the typical count, while the variance shows how
+    uneven the counts are around it, which is what a dominance check
+    needs when one score may be swamping the rest. Returns 0.0 for
+    empty input or when every distinct value appears equally often.
+    """
+    counts = list(value_frequencies(values).values())
+    if not counts:
+        return 0.0
+    mean = sum(counts) / len(counts)
+    return sum((count - mean) ** 2 for count in counts) / len(counts)
