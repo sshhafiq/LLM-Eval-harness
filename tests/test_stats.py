@@ -769,6 +769,15 @@ def test_rarest_value_picks_least_frequent_score():
     assert rarest_value([]) is None
 
 
+def test_most_common_value_picks_most_frequent_score():
+    from eval_harness.stats import most_common_value
+
+    assert most_common_value([3.0, 1.0, 2.0, 2.0, 3.0]) == 2.0
+    assert most_common_value([1.0, 2.0, 3.0]) == 1.0
+    assert most_common_value([2.0, 2.0, 2.0]) == 2.0
+    assert most_common_value([]) is None
+
+
 def test_median_frequency_typical_distinct_count():
     from eval_harness.stats import median_frequency
 
