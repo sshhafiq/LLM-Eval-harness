@@ -1056,6 +1056,19 @@ def frequency_of(values: Sequence[float], target: float) -> int:
     return sum(1 for value in values if value == target)
 
 
+def share_of(values: Sequence[float], target: float) -> float:
+    """Fraction of a score list equal to one value.
+
+    The share form of :func:`frequency_of`: a drill-down that needs
+    the weight of a single score in the sample (how much of the run
+    landed exactly here) rather than the raw count. Returns 0.0 for
+    empty input or when the value is absent.
+    """
+    if not values:
+        return 0.0
+    return frequency_of(values, target) / len(values)
+
+
 def median_frequency(values: Sequence[float]) -> float:
     """Median frequency across the distinct values in a sample.
 
