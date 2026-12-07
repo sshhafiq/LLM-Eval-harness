@@ -804,3 +804,12 @@ def test_mean_frequency_averages_distinct_counts():
     assert mean_frequency([1.0, 2.0, 3.0]) == 1.0
     assert mean_frequency([2.0, 2.0, 2.0]) == 3.0
     assert mean_frequency([]) == 0.0
+
+
+def test_share_of_weighs_one_score():
+    from eval_harness.stats import share_of
+
+    assert share_of([3.0, 1.0, 2.0, 2.0], 2.0) == 0.5
+    assert share_of([3.0, 1.0, 2.0, 2.0], 3.0) == 0.25
+    assert share_of([3.0, 1.0], 9.0) == 0.0
+    assert share_of([], 1.0) == 0.0
