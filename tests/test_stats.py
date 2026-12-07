@@ -616,6 +616,15 @@ def test_most_common_value_picks_the_mode():
     assert most_common_value([2.0, 2.0]) == 2.0
     assert most_common_value([]) is None
 
+
+def test_frequency_of_counts_one_score():
+    from eval_harness.stats import frequency_of
+
+    assert frequency_of([3.0, 1.0, 2.0, 2.0, 3.0], 2.0) == 2
+    assert frequency_of([3.0, 1.0, 2.0, 2.0, 3.0], 3.0) == 2
+    assert frequency_of([3.0, 1.0], 9.0) == 0
+    assert frequency_of([], 1.0) == 0
+
 def test_least_common_value_picks_the_rarest():
     from eval_harness.stats import least_common_value
 
