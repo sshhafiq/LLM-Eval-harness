@@ -1046,6 +1046,16 @@ def most_common_value(values: Sequence[float]) -> float | None:
     return min(counts, key=lambda value: (-counts[value], value))
 
 
+def frequency_of(values: Sequence[float], target: float) -> int:
+    """How many times one value appears in a score list.
+
+    The lookup form of the frequency table: a drill-down on a single
+    score (how often did the run land exactly here) without building
+    the whole distribution first. Returns 0 when the value is absent.
+    """
+    return sum(1 for value in values if value == target)
+
+
 def median_frequency(values: Sequence[float]) -> float:
     """Median frequency across the distinct values in a sample.
 
