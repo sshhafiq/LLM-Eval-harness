@@ -1030,6 +1030,22 @@ def rarest_value(values: Sequence[float]) -> float | None:
     return min(counts, key=lambda value: (counts[value], value))
 
 
+def most_common_value(values: Sequence[float]) -> float | None:
+    """Most frequent distinct value, or None for empty input.
+
+    The single-value form of :func:`values_by_frequency`: a summary
+    header often only needs the score a run produced most often.
+    Ties break by value so the result is stable. Returns None for
+    empty input.
+    """
+    counts: dict[float, int] = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    if not counts:
+        return None
+    return min(counts, key=lambda value: (-counts[value], value))
+
+
 def median_frequency(values: Sequence[float]) -> float:
     """Median frequency across the distinct values in a sample.
 
