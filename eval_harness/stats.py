@@ -1126,3 +1126,35 @@ def frequency_stddev(values: Sequence[float]) -> float:
     or when every distinct value appears equally often.
     """
     return frequency_variance(values) ** 0.5
+
+
+def frequency_coefficient_of_variation(values: Sequence[float]) -> float:
+    """Frequency spread relative to the typical frequency.
+
+    The ratio of :func:`frequency_stddev` to :func:`mean_frequency`:
+    the raw spread depends on how large the sample is, while this
+    ratio is scale free, so dominance in a small run and a large run
+    can be compared directly. Returns 0.0 for empty input or when
+    every distinct value appears equally often.
+    """
+    mean = mean_frequency(values)
+    if not mean:
+        return 0.0
+    return frequency_stddev(values) / mean
+
+
+def frequency_mean_absolute_deviation(values: Sequence[float]) -> float:
+    """Mean absolute deviation of distinct values' frequencies.
+
+    The average distance between each distinct value's frequency and
+    :func:`mean_frequency`: unlike :func:`frequency_variance` it stays
+    in count units and is not dominated by one very frequent value,
+    which makes it a steadier dominance signal on small samples.
+    Returns 0.0 for empty input or when every distinct value appears
+    equally often.
+    """
+    counts = list(value_frequencies(values).values())
+    if not counts:
+        return 0.0
+    mean = sum(counts) / len(counts)
+    return sum(abs(count - mean) for count in counts) / len(counts)
