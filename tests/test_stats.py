@@ -849,3 +849,13 @@ def test_frequency_mean_absolute_deviation_measures_typical_count_gap():
     assert frequency_mean_absolute_deviation([2.0, 2.0, 2.0]) == 0.0
     assert frequency_mean_absolute_deviation([1.0, 2.0, 3.0]) == 0.0
     assert frequency_mean_absolute_deviation([]) == 0.0
+
+
+def test_frequency_median_absolute_deviation_measures_typical_gap_steadily():
+    from eval_harness.stats import frequency_median_absolute_deviation
+
+    # frequencies are 2 and 1; median 1.5; gaps 0.5 and 0.5
+    assert frequency_median_absolute_deviation([1.0, 1.0, 2.0]) == 0.5
+    assert frequency_median_absolute_deviation([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_median_absolute_deviation([1.0, 2.0, 3.0]) == 0.0
+    assert frequency_median_absolute_deviation([]) == 0.0
