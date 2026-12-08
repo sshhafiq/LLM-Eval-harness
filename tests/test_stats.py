@@ -831,3 +831,21 @@ def test_frequency_stddev_measures_count_spread_in_count_units():
     assert frequency_stddev([3.0, 1.0, 2.0, 2.0, 3.0, 3.0]) == 0.0
     assert frequency_stddev([1.0, 1.0, 2.0]) == 0.5
     assert frequency_stddev([]) == 0.0
+
+
+def test_frequency_coefficient_of_variation_scales_spread_by_mean():
+    from eval_harness.stats import frequency_coefficient_of_variation
+
+    assert frequency_coefficient_of_variation([1.0, 1.0, 2.0]) == 0.5 / 1.5
+    assert frequency_coefficient_of_variation([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_coefficient_of_variation([1.0, 2.0, 3.0]) == 0.0
+    assert frequency_coefficient_of_variation([]) == 0.0
+
+
+def test_frequency_mean_absolute_deviation_measures_typical_count_gap():
+    from eval_harness.stats import frequency_mean_absolute_deviation
+
+    assert frequency_mean_absolute_deviation([1.0, 1.0, 2.0]) == 0.5
+    assert frequency_mean_absolute_deviation([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_mean_absolute_deviation([1.0, 2.0, 3.0]) == 0.0
+    assert frequency_mean_absolute_deviation([]) == 0.0
