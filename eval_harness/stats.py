@@ -1158,3 +1158,20 @@ def frequency_mean_absolute_deviation(values: Sequence[float]) -> float:
         return 0.0
     mean = sum(counts) / len(counts)
     return sum(abs(count - mean) for count in counts) / len(counts)
+
+
+def frequency_median_absolute_deviation(values: Sequence[float]) -> float:
+    """Median absolute deviation of distinct values' frequencies.
+
+    The median distance between each distinct value's frequency and
+    :func:`median_frequency`: the median form is even steadier than
+    :func:`frequency_mean_absolute_deviation` on small samples, since
+    a single very frequent value moves neither the centre nor the
+    typical gap. Returns 0.0 for empty input or when every distinct
+    value appears equally often.
+    """
+    counts = list(value_frequencies(values).values())
+    if not counts:
+        return 0.0
+    centre = statistics.median(counts)
+    return float(statistics.median([abs(count - centre) for count in counts]))
