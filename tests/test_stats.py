@@ -859,3 +859,14 @@ def test_frequency_median_absolute_deviation_measures_typical_gap_steadily():
     assert frequency_median_absolute_deviation([2.0, 2.0, 2.0]) == 0.0
     assert frequency_median_absolute_deviation([1.0, 2.0, 3.0]) == 0.0
     assert frequency_median_absolute_deviation([]) == 0.0
+
+
+def test_frequency_interquartile_range_measures_middle_spread():
+    from eval_harness.stats import frequency_interquartile_range
+
+    # frequencies are 2 and 1; quartiles 1.25 and 1.75
+    assert frequency_interquartile_range([1.0, 1.0, 2.0]) == 0.5
+    assert frequency_interquartile_range([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_interquartile_range([1.0, 2.0, 3.0]) == 0.0
+    assert frequency_interquartile_range([1.0]) == 0.0
+    assert frequency_interquartile_range([]) == 0.0
