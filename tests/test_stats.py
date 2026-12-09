@@ -880,3 +880,13 @@ def test_frequency_quartile_coefficient_scales_middle_spread():
     assert frequency_quartile_coefficient([2.0, 2.0, 2.0]) == 0.0
     assert frequency_quartile_coefficient([1.0]) == 0.0
     assert frequency_quartile_coefficient([]) == 0.0
+
+
+def test_frequency_midhinge_averages_the_quartiles():
+    from eval_harness.stats import frequency_midhinge
+
+    # frequencies are 2 and 1; quartiles 1.25 and 1.75; mean 1.5
+    assert frequency_midhinge([1.0, 1.0, 2.0]) == 1.5
+    assert frequency_midhinge([2.0, 2.0, 2.0]) == 1.0
+    assert frequency_midhinge([1.0]) == 0.0
+    assert frequency_midhinge([]) == 0.0
