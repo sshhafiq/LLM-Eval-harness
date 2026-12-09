@@ -1191,3 +1191,22 @@ def frequency_interquartile_range(values: Sequence[float]) -> float:
         return 0.0
     q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
     return float(q3 - q1)
+
+
+
+def frequency_quartile_coefficient(values: Sequence[float]) -> float:
+    """Quartile coefficient of dispersion for distinct values' frequencies.
+
+    The interquartile range scaled by the sum of the quartiles:
+    unlike :func:`frequency_interquartile_range` it is scale free,
+    so frequency spread in a small run and a large run can be
+    compared directly. Returns 0.0 for empty input, a single
+    distinct value, or uniform frequencies.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    if not (q3 + q1):
+        return 0.0
+    return float((q3 - q1) / (q3 + q1))
