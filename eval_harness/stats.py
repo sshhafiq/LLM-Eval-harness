@@ -1210,3 +1210,18 @@ def frequency_quartile_coefficient(values: Sequence[float]) -> float:
     if not (q3 + q1):
         return 0.0
     return float((q3 - q1) / (q3 + q1))
+
+
+def frequency_midhinge(values: Sequence[float]) -> float:
+    """Midhinge of distinct values' frequencies.
+
+    The average of the first and third quartiles of the frequency
+    distribution: a centre estimate that, unlike the mean frequency,
+    is not pulled by one very frequent or very rare value. Returns
+    0.0 for empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    return float((q1 + q3) / 2.0)
