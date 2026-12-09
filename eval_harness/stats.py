@@ -1175,3 +1175,19 @@ def frequency_median_absolute_deviation(values: Sequence[float]) -> float:
         return 0.0
     centre = statistics.median(counts)
     return float(statistics.median([abs(count - centre) for count in counts]))
+
+
+def frequency_interquartile_range(values: Sequence[float]) -> float:
+    """Interquartile range of distinct values' frequencies.
+
+    The gap between the third and first quartiles of the frequency
+    distribution: it describes the spread of the middle half of the
+    counts, so one very frequent or very rare value cannot stretch
+    it the way :func:`frequency_range` stretches. Returns 0.0 for
+    empty input, a single distinct value, or uniform frequencies.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    return float(q3 - q1)
