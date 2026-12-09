@@ -870,3 +870,13 @@ def test_frequency_interquartile_range_measures_middle_spread():
     assert frequency_interquartile_range([1.0, 2.0, 3.0]) == 0.0
     assert frequency_interquartile_range([1.0]) == 0.0
     assert frequency_interquartile_range([]) == 0.0
+
+
+def test_frequency_quartile_coefficient_scales_middle_spread():
+    from eval_harness.stats import frequency_quartile_coefficient
+
+    # frequencies are 2 and 1; quartiles 1.25 and 1.75; (0.5)/(3.0)
+    assert frequency_quartile_coefficient([1.0, 1.0, 2.0]) == 0.5 / 3.0
+    assert frequency_quartile_coefficient([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_quartile_coefficient([1.0]) == 0.0
+    assert frequency_quartile_coefficient([]) == 0.0
