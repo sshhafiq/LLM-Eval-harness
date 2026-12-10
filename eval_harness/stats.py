@@ -1240,3 +1240,21 @@ def frequency_trimean(values: Sequence[float]) -> float:
         return 0.0
     q1, median, q3 = statistics.quantiles(counts, n=4, method="inclusive")
     return float((q1 + 2.0 * median + q3) / 4.0)
+
+
+def frequency_quartile_skewness(values: Sequence[float]) -> float:
+    """Bowley skewness of distinct values' frequencies.
+
+    (Q3 + Q1 - 2 * median) / (Q3 - Q1): positive when the upper half
+    of the frequency distribution stretches further than the lower
+    half, negative when the lower half does. Returns 0.0 for empty
+    input, a single distinct value, or zero interquartile range.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, median, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    spread = q3 - q1
+    if spread == 0:
+        return 0.0
+    return float((q3 + q1 - 2.0 * median) / spread)
