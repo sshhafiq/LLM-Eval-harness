@@ -1225,3 +1225,18 @@ def frequency_midhinge(values: Sequence[float]) -> float:
         return 0.0
     q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
     return float((q1 + q3) / 2.0)
+
+
+def frequency_trimean(values: Sequence[float]) -> float:
+    """Trimean of distinct values' frequencies.
+
+    A weighted centre of the frequency distribution, (Q1 + 2 *
+    median + Q3) / 4: it uses more of the distribution than the
+    midhinge while still resisting one very frequent or very rare
+    value. Returns 0.0 for empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, median, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    return float((q1 + 2.0 * median + q3) / 4.0)
