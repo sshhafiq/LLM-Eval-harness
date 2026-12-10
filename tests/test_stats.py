@@ -890,3 +890,14 @@ def test_frequency_midhinge_averages_the_quartiles():
     assert frequency_midhinge([2.0, 2.0, 2.0]) == 1.0
     assert frequency_midhinge([1.0]) == 0.0
     assert frequency_midhinge([]) == 0.0
+
+
+def test_frequency_trimean_weights_the_median():
+    from eval_harness.stats import frequency_trimean
+
+    # frequencies are 2 and 1; quartiles 1.25 and 1.75, median 1.5
+    assert frequency_trimean([1.0, 1.0, 2.0]) == 1.5
+    assert frequency_trimean([1.0, 2.0, 3.0]) == 1.0
+    assert frequency_trimean([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_trimean([1.0]) == 0.0
+    assert frequency_trimean([]) == 0.0
