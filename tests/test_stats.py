@@ -901,3 +901,15 @@ def test_frequency_trimean_weights_the_median():
     assert frequency_trimean([2.0, 2.0, 2.0]) == 0.0
     assert frequency_trimean([1.0]) == 0.0
     assert frequency_trimean([]) == 0.0
+
+
+def test_frequency_quartile_skewness_reads_asymmetry():
+    from eval_harness.stats import frequency_quartile_skewness
+
+    # frequencies 4, 1, 1: quartiles 1.0 and 2.5, median 1.0
+    assert frequency_quartile_skewness([1.0, 1.0, 1.0, 1.0, 2.0, 3.0]) == 1.0
+    # symmetric frequencies give no skew
+    assert frequency_quartile_skewness([1.0, 1.0, 2.0]) == 0.0
+    assert frequency_quartile_skewness([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_quartile_skewness([1.0]) == 0.0
+    assert frequency_quartile_skewness([]) == 0.0
