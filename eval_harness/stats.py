@@ -24,6 +24,7 @@ library:
 
 from __future__ import annotations
 
+import math
 import random
 import statistics
 from typing import List, Sequence
@@ -1258,3 +1259,36 @@ def frequency_quartile_skewness(values: Sequence[float]) -> float:
     if spread == 0:
         return 0.0
     return float((q3 + q1 - 2.0 * median) / spread)
+
+
+def frequency_quartile_deviation(values: Sequence[float]) -> float:
+    """Semi-interquartile range of distinct values' frequencies.
+
+    Half the distance between the first and third frequency
+    quartiles: a typical distance from the median frequency that
+    ignores the most and least repeated values. Returns 0.0 for
+    empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    return float((q3 - q1) / 2.0)
+
+def frequency_entropy(values: Sequence[float]) -> float:
+    """Shannon entropy, in bits, of distinct values' frequencies.
+
+    High when values repeat evenly and low when one value dominates:
+    a quick read on whether a score distribution is spread across
+    many answers or collapsed onto a few. Returns 0.0 for empty
+    input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    total = float(sum(counts))
+    entropy = 0.0
+    for count in counts:
+        share = count / total
+        entropy -= share * math.log2(share)
+    return float(entropy)
