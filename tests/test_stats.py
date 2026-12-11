@@ -913,3 +913,27 @@ def test_frequency_quartile_skewness_reads_asymmetry():
     assert frequency_quartile_skewness([2.0, 2.0, 2.0]) == 0.0
     assert frequency_quartile_skewness([1.0]) == 0.0
     assert frequency_quartile_skewness([]) == 0.0
+
+
+def test_frequency_quartile_deviation_halves_the_spread():
+    from eval_harness.stats import frequency_quartile_deviation
+
+    # frequencies are 2 and 1; quartiles 1.25 and 1.75; half spread 0.25
+    assert frequency_quartile_deviation([1.0, 1.0, 2.0]) == 0.25
+    # frequencies 4, 1, 1: quartiles 1.0 and 2.5; half spread 0.75
+    assert frequency_quartile_deviation([1.0, 1.0, 1.0, 1.0, 2.0, 3.0]) == 0.75
+    assert frequency_quartile_deviation([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_quartile_deviation([1.0]) == 0.0
+    assert frequency_quartile_deviation([]) == 0.0
+
+
+def test_frequency_entropy_reads_spread():
+    from eval_harness.stats import frequency_entropy
+
+    # shares 2/3 and 1/3 give about 0.918 bits
+    assert frequency_entropy([1.0, 1.0, 2.0]) == -(2 / 3) * __import__("math").log2(2 / 3) - (1 / 3) * __import__("math").log2(1 / 3)
+    # evenly repeated values give one bit
+    assert frequency_entropy([1.0, 2.0]) == 1.0
+    assert frequency_entropy([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_entropy([1.0]) == 0.0
+    assert frequency_entropy([]) == 0.0
