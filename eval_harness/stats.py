@@ -1292,3 +1292,80 @@ def frequency_entropy(values: Sequence[float]) -> float:
         share = count / total
         entropy -= share * math.log2(share)
     return float(entropy)
+
+def normalized_frequency_entropy(values: Sequence[float]) -> float:
+    """Frequency entropy scaled to the 0 to 1 range.
+
+    Divides :func:`frequency_entropy` by the most entropy the same
+    number of distinct values could have, so scores from runs with
+    different answer vocabularies stay comparable: 1.0 means every
+    distinct value repeats equally often. Returns 0.0 for empty
+    input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(frequency_entropy(values) / math.log2(len(counts)))
+
+
+def frequency_interquartile_mean(values: Sequence[float]) -> float:
+    """Mean of distinct values' frequencies inside the interquartile range.
+
+    Averages only the frequency counts between the first and third
+    quartiles: a centre estimate for the typical repeat count that
+    ignores both the rarest values and the single dominant one.
+    Returns 0.0 for empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    q1, _, q3 = statistics.quantiles(counts, n=4, method="inclusive")
+    middle = [count for count in counts if q1 <= count <= q3]
+    if not middle:
+        return 0.0
+    return float(sum(middle) / len(middle))
+
+
+def frequency_geometric_mean(values: Sequence[float]) -> float:
+    """Geometric mean of distinct values' frequencies.
+
+    Multiplicative centre for the repeat counts: it sits below the
+    arithmetic mean whenever one value dominates, so it reads as the
+    typical repeat count for the bulk of the vocabulary rather than
+    for the single most common answer. Returns 0.0 for empty input
+    or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(statistics.geometric_mean(counts))
+
+
+def frequency_harmonic_mean(values: Sequence[float]) -> float:
+    """Harmonic mean of distinct values' frequencies.
+
+    Reciprocal centre for the repeat counts: it is pulled down by
+    the many values that appear only once, so it reads lower than
+    the arithmetic mean whenever the vocabulary has a long tail of
+    singletons. Returns 0.0 for empty input or a single distinct
+    value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(statistics.harmonic_mean(counts))
+
+
+def frequency_median(values: Sequence[float]) -> float:
+    """Median frequency across distinct values.
+
+    The middle repeat count: half the distinct values repeat at most
+    this often, so it reads as the typical repetition level without
+    the pull of one dominant answer. Returns 0.0 for empty input or
+    a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(statistics.median(counts))
+
