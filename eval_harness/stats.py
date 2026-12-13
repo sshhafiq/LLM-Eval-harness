@@ -1369,3 +1369,17 @@ def frequency_median(values: Sequence[float]) -> float:
         return 0.0
     return float(statistics.median(counts))
 
+
+def frequency_mode(values: Sequence[float]) -> float:
+    """Most common frequency across distinct values.
+
+    The repeat count shared by the largest number of distinct
+    values: where frequency_median gives the middle repeat count,
+    this gives the one the vocabulary clusters on. Returns 0.0 for
+    empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(statistics.mode(counts))
+
