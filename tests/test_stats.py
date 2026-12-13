@@ -986,3 +986,16 @@ def test_frequency_harmonic_mean_penalises_singletons():
     assert frequency_harmonic_mean([2.0, 2.0, 2.0]) == 0.0
     assert frequency_harmonic_mean([1.0]) == 0.0
     assert frequency_harmonic_mean([]) == 0.0
+
+
+def test_frequency_mode_finds_the_clustered_repeat_count():
+    from eval_harness.stats import frequency_mode
+
+    # frequencies 2, 1, 1: the cluster sits on appearing once
+    assert frequency_mode([1.0, 1.0, 2.0, 3.0]) == 1.0
+    # frequencies 3, 3, 1: the cluster sits on appearing three times
+    assert frequency_mode([1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 3.0]) == 3.0
+    assert frequency_mode([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_mode([1.0]) == 0.0
+    assert frequency_mode([]) == 0.0
+
