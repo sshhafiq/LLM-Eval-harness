@@ -937,3 +937,52 @@ def test_frequency_entropy_reads_spread():
     assert frequency_entropy([2.0, 2.0, 2.0]) == 0.0
     assert frequency_entropy([1.0]) == 0.0
     assert frequency_entropy([]) == 0.0
+
+
+def test_normalized_frequency_entropy_scales_to_one():
+    from eval_harness.stats import normalized_frequency_entropy
+
+    # evenly repeated values are as spread as they can be
+    assert normalized_frequency_entropy([1.0, 2.0]) == 1.0
+    assert normalized_frequency_entropy([1.0, 2.0, 3.0]) == 1.0
+    # shares 2/3 and 1/3 already have two distinct values, so scale is 1
+    assert normalized_frequency_entropy([1.0, 1.0, 2.0]) == -(2 / 3) * __import__("math").log2(2 / 3) - (1 / 3) * __import__("math").log2(1 / 3)
+    assert normalized_frequency_entropy([2.0, 2.0, 2.0]) == 0.0
+    assert normalized_frequency_entropy([1.0]) == 0.0
+    assert normalized_frequency_entropy([]) == 0.0
+
+
+def test_frequency_interquartile_mean_averages_middle_half():
+    from eval_harness.stats import frequency_interquartile_mean
+
+    # frequencies 4, 1, 1: quartiles 1.0 and 2.5; only the 1s are in range
+    assert frequency_interquartile_mean([1.0, 1.0, 1.0, 1.0, 2.0, 3.0]) == 1.0
+    # frequencies 3, 2, 1: quartiles 1.5 and 2.5; only the 2 is in range
+    assert frequency_interquartile_mean([1.0, 1.0, 1.0, 2.0, 2.0, 3.0]) == 2.0
+    assert frequency_interquartile_mean([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_interquartile_mean([1.0]) == 0.0
+    assert frequency_interquartile_mean([]) == 0.0
+
+
+def test_frequency_geometric_mean_dampens_a_dominant_value():
+    from eval_harness.stats import frequency_geometric_mean
+
+    # frequencies 2, 1, 1: geometric mean is the cube root of 2
+    assert frequency_geometric_mean([1.0, 1.0, 2.0, 3.0]) == 2.0 ** (1.0 / 3.0)
+    # evenly repeated values keep their shared frequency
+    assert frequency_geometric_mean([1.0, 1.0, 2.0, 2.0]) == 2.0
+    assert frequency_geometric_mean([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_geometric_mean([1.0]) == 0.0
+    assert frequency_geometric_mean([]) == 0.0
+
+
+def test_frequency_harmonic_mean_penalises_singletons():
+    from eval_harness.stats import frequency_harmonic_mean
+
+    # frequencies 2, 1, 1: harmonic mean is 3 / (1/2 + 1 + 1) = 1.2
+    assert frequency_harmonic_mean([1.0, 1.0, 2.0, 3.0]) == 1.2
+    # evenly repeated values keep their shared frequency
+    assert frequency_harmonic_mean([1.0, 1.0, 2.0, 2.0]) == 2.0
+    assert frequency_harmonic_mean([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_harmonic_mean([1.0]) == 0.0
+    assert frequency_harmonic_mean([]) == 0.0
