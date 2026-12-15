@@ -999,3 +999,38 @@ def test_frequency_mode_finds_the_clustered_repeat_count():
     assert frequency_mode([1.0]) == 0.0
     assert frequency_mode([]) == 0.0
 
+
+
+def test_frequency_minimum_finds_the_sparsest_repeat_count():
+    from eval_harness.stats import frequency_minimum
+
+    # frequencies 2, 1, 1: the floor is appearing once
+    assert frequency_minimum([1.0, 1.0, 2.0, 3.0]) == 1.0
+    # frequencies 3, 2: the floor is appearing twice
+    assert frequency_minimum([1.0, 1.0, 1.0, 2.0, 2.0]) == 2.0
+    assert frequency_minimum([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_minimum([1.0]) == 0.0
+    assert frequency_minimum([]) == 0.0
+
+
+def test_frequency_maximum_finds_the_dominant_repeat_count():
+    from eval_harness.stats import frequency_maximum
+
+    # frequencies 2, 1, 1: the ceiling is appearing twice
+    assert frequency_maximum([1.0, 1.0, 2.0, 3.0]) == 2.0
+    # frequencies 3, 2: the ceiling is appearing three times
+    assert frequency_maximum([1.0, 1.0, 1.0, 2.0, 2.0]) == 3.0
+    assert frequency_maximum([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_maximum([1.0]) == 0.0
+    assert frequency_maximum([]) == 0.0
+
+def test_frequency_midrange_sits_between_floor_and_ceiling():
+    from eval_harness.stats import frequency_midrange
+
+    # frequencies 2, 1, 1: midpoint of 1 and 2 is 1.5
+    assert frequency_midrange([1.0, 1.0, 2.0, 3.0]) == 1.5
+    # frequencies 3, 2: midpoint of 2 and 3 is 2.5
+    assert frequency_midrange([1.0, 1.0, 1.0, 2.0, 2.0]) == 2.5
+    assert frequency_midrange([2.0, 2.0, 2.0]) == 0.0
+    assert frequency_midrange([1.0]) == 0.0
+    assert frequency_midrange([]) == 0.0
