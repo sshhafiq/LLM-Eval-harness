@@ -1383,3 +1383,46 @@ def frequency_mode(values: Sequence[float]) -> float:
         return 0.0
     return float(statistics.mode(counts))
 
+
+def frequency_minimum(values: Sequence[float]) -> float:
+    """Smallest frequency across distinct values.
+
+    The floor of the repeat counts: a minimum of 1 means at least
+    one value appears only once, which is where sparse coverage
+    shows up first. Returns 0.0 for empty input or a single
+    distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(min(counts))
+
+
+
+def frequency_maximum(values: Sequence[float]) -> float:
+    """Largest frequency across distinct values.
+
+    The ceiling of the repeat counts: this is how often the single
+    most common value appears, so it shows how dominant the top
+    answer is. Returns 0.0 for empty input or a single distinct
+    value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return float(max(counts))
+
+
+
+def frequency_midrange(values: Sequence[float]) -> float:
+    """Midpoint between the smallest and largest frequencies.
+
+    The centre of the repeat-count range: it sits halfway between
+    the rarest and most common values, so it reads as a quick
+    balance point for how skewed the repeats are. Returns 0.0 for
+    empty input or a single distinct value.
+    """
+    counts = list(value_frequencies(values).values())
+    if len(counts) < 2:
+        return 0.0
+    return (min(counts) + max(counts)) / 2
