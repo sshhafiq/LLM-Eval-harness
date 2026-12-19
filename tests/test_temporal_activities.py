@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 
 import pytest
+
+pytest.importorskip("temporalio", reason="optional temporal extra not installed")
 from temporalio.exceptions import ApplicationError
 
 from eval_harness.temporal.activities import EvalActivities
