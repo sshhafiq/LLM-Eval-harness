@@ -143,3 +143,12 @@ def test_filter_by_metadata_selects_matching_only(tmp_path):
     assert [e.id for e in picked] == ["a"]
     assert filter_by_metadata(examples, "topic", "history") == []
     assert len(examples) == 3
+
+
+def test_split_needs_at_least_two_examples(tmp_path):
+    with pytest.raises(ValueError, match="at least 2"):
+        train_test_split([])
+    with pytest.raises(ValueError, match="at least 2"):
+        train_test_split(_many(tmp_path, 1))
+    train, test = train_test_split(_many(tmp_path, 2))
+    assert len(train) == 1 and len(test) == 1

@@ -117,6 +117,10 @@ def train_test_split(
     """
     if not 0.0 < test_size < 1.0:
         raise ValueError("test_size must be in (0, 1)")
+    if len(examples) < 2:
+        # Otherwise one split would silently come back empty, and an
+        # eval run on an empty test set looks like a clean pass.
+        raise ValueError("train_test_split needs at least 2 examples")
     rng = random.Random(seed)
     shuffled = examples[:]
     rng.shuffle(shuffled)
